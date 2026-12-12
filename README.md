@@ -6,11 +6,11 @@ Proyecto de robótica móvil autónoma basado en **Arduino UNO** capaz de planif
 
 ## 1. Filosofía de Control
 
-* **A\* decide la ruta:** Calcula la secuencia óptima de celdas desde el inicio hasta la meta y agrupa avances consecutivos en un mismo rumbo.
-* **Sensores y encoders ejecutan y confirman:**
-  * Los **encoders H206** mantienen la trayectoria recta por odometría diferencial, miden distancias en pulsos y controlan el ángulo base de los giros de $90^\circ$.
-  * Los **sensores FC-51** detectan muros/cintas negras en el suelo, aplican correcciones laterales continuas y rectifican la orientación si el chasis toca o cruza una línea.
-* **Límites de tiempo como seguridad:** Los timeouts solo detienen el robot ante fallos de lectura; nunca se usan como criterio normal para dar una maniobra por completada.
+- **A\* decide la ruta:** Calcula la secuencia óptima de celdas desde el inicio hasta la meta y agrupa avances consecutivos en un mismo rumbo.
+- **Sensores y encoders ejecutan y confirman:**
+  - Los **encoders H206** mantienen la trayectoria recta por odometría diferencial, miden distancias en pulsos y controlan el ángulo base de los giros de $90^\circ$.
+  - Los **sensores FC-51** detectan muros/cintas negras en el suelo, aplican correcciones laterales continuas y rectifican la orientación si el chasis toca o cruza una línea.
+- **Límites de tiempo como seguridad:** Los timeouts solo detienen el robot ante fallos de lectura; nunca se usan como criterio normal para dar una maniobra por completada.
 
 ---
 
@@ -21,19 +21,19 @@ Proyecto de robótica móvil autónoma basado en **Arduino UNO** capaz de planif
 | **Diámetro de ruedas** | $65\text{ mm}$ ($20.42\text{ cm}$ perímetro) | $\approx 1.021\text{ cm/pulso}$ (disco de 20 ranuras) |
 | **Ancho de vía (entre ruedas)** | $19.5\text{ cm}$ | $90^\circ \approx 15\text{–}20\text{ pulsos}$ (ajustado por fricción) |
 | **Posición del eje motriz** | $8\text{ cm}$ atrás del centro | Rueda loca delantera (mayor barrido frontal) |
-| **Tamaño de celda** | $22.0\text{ cm} \times 22.0\text{ cm}$ | $\approx 21.5\text{ pulsos/celda}$ |
-| **Ancho de cinta negra** | $1.7\text{ cm}$ | $\approx 1.7\text{ pulsos}$ |
+| **Tamaño de celda** | $25.0\text{ cm} \times 25.0\text{ cm}$ | $\approx 22\text{ pulsos/celda}$ |
+| **Ancho de cinta negra** | $1.8\text{ cm}$ | $\approx 1.7\text{ pulsos}$ |
 
 ---
 
 ## 3. Hardware y Esquema de Conexiones
 
 ### Componentes
-* 1× Arduino UNO
-* 1× Puente H L298N (retirar jumpers de `ENA` y `ENB`)
-* 2× Motores DC con caja reductora + rueda loca delantera
-* 3× Sensores infrarrojos FC-51 (salida digital)
-* 2× Encoders ópticos H206 con comparador LM393
+- 1× Arduino UNO
+- 1× Puente H L298N (retirar jumpers de `ENA` y `ENB`)
+- 2× Motores DC con caja reductora + rueda loca delantera
+- 3× Sensores infrarrojos FC-51 (salida digital)
+- 2× Encoders ópticos H206 con comparador LM393
 
 ### Pinout Arduino UNO
 
@@ -58,15 +58,31 @@ Proyecto de robótica móvil autónoma basado en **Arduino UNO** capaz de planif
 
 ## 4. Mapa del Laberinto (4×4) y Ruta A*
 
-Las 16 celdas están numeradas de `0` a `15`:
+Las 16 celdas están numeradas de `0` a `15` (fila por fila de izquierda a derecha). El robot inicia en la **celda `14`** mirando al **Norte** (flecha azul) y debe alcanzar la **celda `1`** (equis roja):
 
-```text
-+----+----+----+----+
-| 0  | 1  | 2  | 3  |   Fila 1  (Meta: celda 1)
-+----+----+----+----+
-| 4  | 5  | 6  | 7  |   Fila 2
-+----+----+----+----+
-| 8  | 9  | 10 | 11 |   Fila 3
-+----+----+----+----+
-| 12 | 13 | 14 | 15 |   Fila 4  (Inicio: celda 14, mirando al Norte)
-+----+----+----+----+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/a09690fb-e4fd-4e36-9bcf-920286071904" alt="Mapa del laberinto 4x4 con inicio en celda 14 y meta en celda 1" width="380"/>
+</p>
+
+- **Ruta óptima calculada por A\* (costo 6):**
+  `14 -> 13 -> 9 -> 5 -> 6 -> 2 -> 1`
+- **Secuencia compactada de acciones (10 acciones):**
+  `GIRAR_IZQ` → `AVANZAR (1)` → `GIRAR_DER` → `AVANZAR (2)` → `GIRAR_DER` → `AVANZAR (1)` → `GIRAR_IZQ` → `AVANZAR (1)` → `GIRAR_IZQ` → `AVANZAR (1)`
+
+---
+
+## 5. Instalación y Uso
+
+### Requisitos previos
+Antes de clonar y cargar el proyecto, se debe contar con:
+- **Git** instalado en el sistema (opcional si prefiere descargar el repositorio como archivo `.zip` desde GitHub).
+- **Arduino IDE** (versión 1.8.x o 2.x) o **PlatformIO** (extensión de Visual Studio Code).
+- **Librerías:** No requiere librerías externas de terceros; utiliza únicamente el núcleo estándar (`Arduino.h`).
+- **Hardware de programación:** Placa **Arduino UNO** (ATmega328P), cable **USB Tipo A a Tipo B** y los controladores USB-Serial correspondientes (drivers oficiales de Arduino o **CH340/CH341** en caso de usar una placa compatible).
+
+### 1. Clonar el repositorio
+Abra una terminal en su computadora y ejecute:
+
+```bash
+git clone [https://github.com/lroseroe/Agente-de-Busqueda.git](https://github.com/lroseroe/Agente-de-Busqueda.git)
+cd Agente-de-Busqueda
